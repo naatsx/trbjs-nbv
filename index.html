@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Trbjs y Tareas NBV</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" href="logo.png" type="image/png" />
+  <style>
+    * { box-sizing: border-box; }
+    html,body { height:100%; }
+    body{
+      margin:0;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      background:#000;
+      color:#fff;
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      text-align:center;
+      overflow-y:auto;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    main { width:100%; max-width:1100px; padding:20px; }
+
+    /* SPLASH */
+    #splash {
+      position:fixed; inset:0;
+      background:#000;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      z-index:9999;
+      transition:opacity .8s ease;
+    }
+    #splash.spin img {
+      animation: spin 3s linear;
+    }
+    @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+
+    /* Header */
+    header { margin-top:80px; display:flex; flex-direction:column; align-items:center; gap:8px; }
+    .logo-header { width:140px; height:140px; border-radius:50%; object-fit:cover; background:#000; }
+
+    /* Buttons */
+    .btn { background:#fff; color:#000; border:none; padding:10px 14px; border-radius:10px; cursor:pointer; font-weight:600; margin:6px;}
+    .btn-outline { background:transparent; color:#fff; border:1px solid rgba(255,255,255,0.12); }
+
+    /* Sections */
+    .section { display:none; margin:20px auto; width:90%; max-width:980px; flex-direction:column; align-items:center; }
+    .active { display:flex; }
+
+    /* Modal */
+    #modal { position:fixed; inset:0; display:none; background:rgba(0,0,0,0.78); justify-content:center; align-items:center; z-index:9998; }
+    #modal .box { background:#fff; color:#000; padding:20px; border-radius:12px; width:90%; max-width:360px; text-align:center; }
+
+    /* Forms */
+    .form { background:#111; padding:16px; border-radius:10px; display:flex; flex-direction:column; gap:10px; width:100%; max-width:420px; }
+    .form input { padding:10px; border-radius:8px; border:1px solid #333; background:#000; color:#fff; }
+
+    /* Grid productos (3 columnas responsivo) */
+    .productos-grid {
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:18px;
+      width:100%;
+      margin-top:14px;
+    }
+    @media (max-width:900px){ .productos-grid{ grid-template-columns:repeat(2,1fr); } }
+    @media (max-width:520px){ .productos-grid{ grid-template-columns:repeat(1,1fr); } }
+
+    .producto {
+      background:#fff; color:#000; border-radius:12px; padding:12px; box-shadow:0 6px 16px rgba(0,0,0,0.25);
+      display:flex; flex-direction:column; align-items:center; gap:8px;
+    }
+    .producto h4 { margin:0; font-size:1rem; }
+    .producto p { margin:0; color:#333; }
+
+    /* Carrito */
+    .carrito-list { display:flex; flex-direction:column; gap:8px; margin-top:8px; width:100%; max-width:600px; }
+    .carrito-item { background:#111; color:#fff; padding:10px; border-radius:8px; display:flex; justify-content:space-between; align-items:center; }
+
+    footer { margin:40px 0; color:#777; font-size:0.9rem; }
+  </style>
+</head>
+<body>
+  <!-- Splash (gira 3s) -->
+  <div id="splash" class="spin">
+    <img src="logo.png" alt="logo" style="width:180px;height:180px;border-radius:50%;">
+    <h2 style="margin-top:14px">Trbjs y Tareas NBV</h2>
+  </div>
+
+  <main>
+    <header id="inicioHeader">
+      <img src="logo.png" alt="logo" class="logo-header">
+      <h1>Trbjs y Tareas NBV</h1>
+      <p>Inicia sesión o crea una cuenta para continuar</p>
+      <div>
+        <button class="btn" onclick="abrirModal()">Continuar</button>
+        <button id="installBtnHeader" class="btn btn-outline" style="display:none">📲 Instalar App</button>
+      </div>
+    </header>
+
+    <!-- Modal -->
+    <div id="modal">
+      <div class="box">
+        <h3>¿Qué deseas hacer?</h3>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;">
+          <button class="btn" onclick="mostrarFormulario('loginForm')">🔑 Iniciar sesión</button>
+          <button class="btn" onclick="mostrarFormulario('registerForm')">🆕 Crear cuenta</button>
+        </div>
+        <div style="margin-top:12px;"><button class="btn-outline" onclick="cerrarModal()">Cancelar</button></div>
+      </div>
+    </div>
+
+    <!-- Secciones (todas tienen clase section y IDs usados por script.js) -->
+
+    <!-- INICIO (la usamos para historial inicial) -->
+    <section id="inicio" class="section active" style="display:flex;flex-direction:column;align-items:center;">
+      <!-- contenido redundante en header, mantenemos simple -->
+    </section>
+
+    <!-- LOGIN -->
+    <section id="loginForm" class="section">
+      <div class="form">
+        <h2 style="margin:0;color:#fff;">Iniciar sesión</h2>
+        <input id="loginEmail" type="email" placeholder="Correo electrónico" />
+        <input id="loginPassword" type="password" placeholder="Contraseña" />
+        <div style="display:flex;gap:8px;justify-content:center;">
+          <button class="btn" onclick="iniciarSesion()">Entrar</button>
+          <button class="btn btn-outline" onclick="volverAtras()">⬅ Volver</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- REGISTER -->
+    <section id="registerForm" class="section">
+      <div class="form">
+        <h2 style="margin:0;color:#fff;">Crear cuenta</h2>
+        <input id="registerName" type="text" placeholder="Nombre completo" />
+        <input id="registerEmail" type="email" placeholder="Correo electrónico" />
+        <input id="registerPassword" type="password" placeholder="Contraseña" />
+        <div style="display:flex;gap:8px;justify-content:center;">
+          <button class="btn" onclick="registrar()">Crear cuenta</button>
+          <button class="btn btn-outline" onclick="volverAtras()">⬅ Volver</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MENU -->
+    <section id="menu" class="section">
+      <h2 id="userName">✨ Bienvenido</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+        <button class="btn" onclick="mostrarSeccion('productos')">🛍 Ver productos</button>
+        <button class="btn" onclick="mostrarSeccion('carrito')">🧾 Ver carrito</button>
+        <button id="installBtnMenu" class="btn btn-outline" style="display:none">📲 Instalar App</button>
+        <button class="btn btn-outline" onclick="cerrarSesion()">Cerrar sesión</button>
+      </div>
+    </section>
+
+    <!-- PRODUCTOS -->
+    <section id="productos" class="section">
+      <h2>🛒 Productos disponibles</h2>
+      <div class="productos-grid" id="productosGrid">
+        <!-- Tus productos originales -->
+        <div class="producto">
+          <h4>Trabajo Power Point</h4>
+         <label for="pptSize">Tamaño:</label>
+    <select id="pptSize" onchange="actualizarPrecio('ppt')">
+      <option value="100">Corto - $100 MXN</option>
+      <option value="150">Mediano - $200 MXN</option>
+      <option value="200">Largo - $300 MXN</option>
+    </select>
+        </div>
+        <div class="producto">
+          <h4>Trabajo Word</h4>
+          <label for="pptSize">Tamaño:</label>
+    <select id="pptSize" onchange="actualizarPrecio('ppt')">
+      <option value="100">Corto - $100 MXN</option>
+      <option value="150">Mediano - $200 MXN</option>
+      <option value="200">Largo - $300 MXN</option>
+    </select>
+        </div>
+        <div class="producto">
+          <h4>Trabajo Exel</h4>
+          <label for="pptSize">Tamaño:</label>
+    <select id="pptSize" onchange="actualizarPrecio('ppt')">
+      <option value="100">Corto - $100 MXN</option>
+      <option value="150">Mediano - $200 MXN</option>
+      <option value="200">Largo - $300 MXN</option>
+    </select>
+        </div>
+        <div class="producto">
+          <h4>Trabajo Canva</h4>
+          <label for="pptSize">Tamaño:</label>
+    <select id="pptSize" onchange="actualizarPrecio('ppt')">
+      <option value="100">Corto - $100 MXN</option>
+      <option value="150">Mediano - $200 MXN</option>
+      <option value="200">Largo - $300 MXN</option>
+    </select>
+        </div>
+        <div class="producto">
+          <h4>Trabajo Otra Materia</h4>
+          <label for="pptSize">Tamaño:</label>
+    <select id="pptSize" onchange="actualizarPrecio('ppt')">
+      <option value="100">Corto - $100 MXN</option>
+      <option value="150">Mediano - $200 MXN</option>
+      <option value="200">Largo - $300 MXN</option>
+    </select>
+        </div>
+        <div class="producto">
+          <h4>Tarea Matemáticas</h4>
+          <label for="pptSize">Tamaño:</label>
+    <select id="pptSize" onchange="actualizarPrecio('ppt')">
+      <option value="100">Corto - $100 MXN</option>
+      <option value="150">Mediano - $200 MXN</option>
+      <option value="200">Largo - $300 MXN</option>
+    </select>
+        </div>
+        <div class="producto">
+          <h4>Tarea Inglés</h4>
+          <label for="pptSize">Tamaño:</label>
+    <select id="pptSize" onchange="actualizarPrecio('ppt')">
+      <option value="100">Corto - $100 MXN</option>
+      <option value="150">Mediano - $200 MXN</option>
+      <option value="200">Largo - $300 MXN</option>
+    </select>
+        </div>
+        <div class="producto">
+          <h4>Tarea Otra Materia</h4>
+          <label for="pptSize">Tamaño:</label>
+    <select id="pptSize" onchange="actualizarPrecio('ppt')">
+      <option value="100">Corto - $100 MXN</option>
+      <option value="150">Mediano - $200 MXN</option>
+      <option value="200">Largo - $300 MXN</option>
+    </select>
+        </div>
+        <div class="producto">
+          <h4>Ensayo</h4>
+          <label for="pptSize">Tamaño:</label>
+    <select id="pptSize" onchange="actualizarPrecio('ppt')">
+      <option value="100">Corto - $100 MXN</option>
+      <option value="150">Mediano - $200 MXN</option>
+      <option value="200">Largo - $300 MXN</option>
+    </select>
+        </div>
+        <div class="producto">
+          <h4>Investigación</h4>
+         <label for="pptSize">Tamaño:</label>
+    <select id="pptSize" onchange="actualizarPrecio('ppt')">
+      <option value="100">Corto - $100 MXN</option>
+      <option value="150">Mediano - $200 MXN</option>
+      <option value="200">Largo - $300 MXN</option>
+    </select>
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <button class="btn" onclick="volverAtras()">⬅ Volver</button>
+        <button class="btn" onclick="mostrarSeccion('carrito')">🧾 Ver carrito</button>
+      </div>
+    </section>
+
+    <!-- CARRITO -->
+    <section id="carrito" class="section">
+      <h2>🧾 Tu pedido</h2>
+      <div id="listaCarrito" class="carrito-list"></div>
+      <h3 id="total"></h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px;">
+        <button class="btn" onclick="enviarPedido()">📲 Enviar por WhatsApp</button>
+        <button class="btn btn-outline" onclick="volverAtras()">⬅ Volver</button>
+      </div>
+    </section>
+
+    <footer>© Trbjs y Tareas NBV</footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
